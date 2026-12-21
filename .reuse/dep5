@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: updater-pubspec
-Upstream-Contact: SemRels Maintainers <https://github.com/SemRels/updater-pubspec>
+Upstream-Contact: The semrel Authors <https://github.com/SemRels/updater-pubspec>
 Source: https://github.com/SemRels/updater-pubspec
 
 # ----------------------------------------------------------------------------
@@ -8,7 +8,7 @@ Source: https://github.com/SemRels/updater-pubspec
 # ----------------------------------------------------------------------------
 Files: *.md
  .github/**/*.md
-Copyright: 2026 The SemRels Authors
+Copyright: 2026 The semrel Authors
 License: Apache-2.0
 
 # ----------------------------------------------------------------------------
@@ -20,28 +20,34 @@ Files: Taskfile.yml
  go.mod
  go.sum
  .golangci.yml
- .gitignore .pre-commit-config.yaml
+ *.template
+ .gitignore
+ .gitignore.template
+ .pre-commit-config.yaml
  .github/renovate.json
+ .semrel.yaml
  .github/**/*.yml
  .github/**/*.yaml
  .github/**/*.json
+ .github/**/*.template
  .reuse/dep5
  commitlint.config.js
  cmd/**/*.go
  internal/**/*.go
-Copyright: 2026 The SemRels Authors
+ proto/**
+Copyright: 2026 The semrel Authors
 License: Apache-2.0
 
 # ----------------------------------------------------------------------------
-# Legal files
+# Legal files (not covered by a license themselves)
 # ----------------------------------------------------------------------------
 Files: LICENSE
  LICENSES/Apache-2.0.txt
- .reuse/dep5
-Copyright: 2026 The SemRels Authors
+ NOTICE
+Copyright: 2026 The semrel Authors
 License: Apache-2.0
 
 # JSON Schema files
 Files: schema/*.json
-Copyright: 2026 The SemRels Authors
+Copyright: 2026 The semrel Authors
 License: Apache-2.0
