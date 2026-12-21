@@ -27,9 +27,6 @@ build/
 # Docker
 .docker/
 
-# Local scratch
-.tmp/
-
 # Semrel
 .semrel/
 .semrel-analytics.jsonl
