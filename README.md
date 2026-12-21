@@ -8,7 +8,13 @@
 
 Updates the `version:` field in `pubspec.yaml` for Dart and Flutter projects.
 
-This plugin is distributed as the standalone Go binary `semrel-plugin-updater-pubspec`. Semrel executes the binary as a subprocess, provides plugin configuration through `SEMREL_PLUGIN_*` environment variables, provides release context through `SEMREL_*` environment variables, reads standard output, and treats exit code `0` as success and any non-zero exit code as failure. Install the binary in `~/.semrel/plugins/` or anywhere on your `$PATH`.
+This plugin is distributed as the standalone Go binary
+`semrel-plugin-updater-pubspec`. Semrel executes the binary as a subprocess,
+provides plugin configuration through `SEMREL_PLUGIN_*` environment variables,
+provides release context through `SEMREL_*` environment variables, reads
+standard output, and treats exit code `0` as success and any non-zero exit code
+as failure. Install the binary in `~/.semrel/plugins/` or anywhere on your
+`$PATH`.
 
 ## Installation
 
@@ -20,13 +26,15 @@ go install github.com/SemRels/updater-pubspec/cmd/plugin@latest
 
 ### Docker
 
-Pre-built, multi-platform images (linux/amd64, linux/arm64) are published to the GitHub Container Registry on every release:
+Pre-built, multi-platform images (linux/amd64, linux/arm64) are published to the
+GitHub Container Registry on every release:
 
 ```bash
 docker pull ghcr.io/semrels/updater-pubspec:latest
 ```
 
-Images are signed with [cosign](https://github.com/sigstore/cosign) and include a full SBOM attestation. Verify the signature:
+Images are signed with [cosign](https://github.com/sigstore/cosign) and include
+a full SBOM attestation. Verify the signature:
 
 ```bash
 cosign verify ghcr.io/semrels/updater-pubspec:latest \
@@ -34,7 +42,7 @@ cosign verify ghcr.io/semrels/updater-pubspec:latest \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-## Configuration (`.semrel.yaml`)
+## Configuration
 
 ```yaml
 plugins:
@@ -47,7 +55,10 @@ plugins:
 
 ## Options
 
-Every option can be set as an entry under `args` in `.semrel.yaml`. semrel passes each entry to the plugin as the environment variable shown in the table, so you can also set that variable directly (for example in your CI environment) instead of using `args`.
+Every option can be set as an entry under `args` in `.semrel.yaml`. semrel
+passes each entry to the plugin as the environment variable shown in the table,
+so you can also set that variable directly (for example in your CI environment)
+instead of using `args`.
 
 | Argument | Environment variable | Required | Description | Default |
 | --- | --- | --- | --- | --- |
@@ -67,7 +78,8 @@ Every option can be set as an entry under `args` in `.semrel.yaml`. semrel passe
 
 ## Build number strategies
 
-The plugin always strips a leading `v` from `SEMREL_VERSION` / `SEMREL_NEXT_VERSION` before writing the semver part.
+The plugin always strips a leading `v` from `SEMREL_VERSION` /
+`SEMREL_NEXT_VERSION` before writing the semver part.
 
 ### `none` (default)
 
@@ -87,7 +99,10 @@ version: 1.5.0
 
 ### `increment`
 
-Reads the current top-level `version:` line, increments the existing `+build` number, and preserves the rest of the file unchanged. If no build suffix exists, the plugin starts at `+1`. If the existing suffix is malformed, the plugin logs a warning to stderr and starts fresh at `+1`.
+Reads the current top-level `version:` line, increments the existing `+build`
+number, and preserves the rest of the file unchanged. If no build suffix exists,
+the plugin starts at `+1`. If the existing suffix is malformed, the plugin logs
+a warning to stderr and starts fresh at `+1`.
 
 Before:
 
@@ -103,7 +118,8 @@ version: 1.5.0+43
 
 ### `release-count`
 
-Use this when you want the Flutter build suffix to mirror a monotonically increasing release or CI counter.
+Use this when you want the Flutter build suffix to mirror a monotonically
+increasing release or CI counter.
 
 Priority order:
 
@@ -112,7 +128,9 @@ Priority order:
 3. `SEMREL_BUILD_NUMBER`
 4. Fallback to `existing build + 1` with a warning if none of the above are set
 
-Semrel's current ecosystem does not appear to expose a dedicated release-count environment variable yet, so callers commonly pass an external counter (for example `GITHUB_RUN_NUMBER`) through `SEMREL_PLUGIN_PUBSPEC_BUILD_NUMBER`.
+Semrel's current ecosystem does not appear to expose a dedicated release-count
+environment variable yet, so callers commonly pass an external counter (for
+example `GITHUB_RUN_NUMBER`) through `SEMREL_PLUGIN_PUBSPEC_BUILD_NUMBER`.
 
 Before:
 
@@ -128,11 +146,14 @@ version: 1.5.0+108
 
 ## Dry runs
 
-With `SEMREL_DRY_RUN=true`, the plugin validates the file, computes the exact new `version:` line, prints it, and leaves `pubspec.yaml` untouched.
+With `SEMREL_DRY_RUN=true`, the plugin validates the file, computes the exact
+new `version:` line, prints it, and leaves `pubspec.yaml` untouched.
 
 ## Example behavior
 
-The plugin performs a surgical line-based replacement of the top-level `version:` key so comments, indentation, dependency blocks, and the rest of the YAML file remain untouched.
+The plugin performs a surgical line-based replacement of the top-level
+`version:` key so comments, indentation, dependency blocks, and the rest of the
+YAML file remain untouched.
 
 ## Local validation
 
