@@ -10,10 +10,17 @@ import (
 	"os"
 	"strings"
 
+	"github.com/SemRels/semrel-api/sdk"
 	plugin "github.com/SemRels/updater-pubspec/internal/plugin"
 )
 
-const pluginSchemaVersion = 1
+const (
+	pluginName          = "updater-pubspec"
+	pluginSchemaVersion = 1
+)
+
+// version is set at build time via -ldflags "-X main.version=...".
+var version = "dev"
 
 type updater interface {
 	Prepare(path, version string, opts plugin.Options) (plugin.Result, error)
@@ -21,7 +28,13 @@ type updater interface {
 }
 
 func main() {
-	os.Exit(run(os.Stdout, os.Stderr, os.Getenv, plugin.NewUpdater()))
+	sdk.Serve(sdk.Plugin{
+		Name:           pluginName,
+		Version:        version,
+		SchemaVersion:  pluginSchemaVersion,
+		SupportsDryRun: true,
+		Updater:        newUpdaterServer(os.Stderr),
+	})
 }
 
 func run(stdout, stderr io.Writer, getenv func(string) string, updater updater) int {
@@ -36,10 +49,7 @@ func run(stdout, stderr io.Writer, getenv func(string) string, updater updater) 
 		return 1
 	}
 
-	file := getenv("SEMREL_PLUGIN_PUBSPEC_PATH")
-	if file == "" {
-		file = "./pubspec.yaml"
-	}
+	file := targetFile(getenv)
 
 	opts := plugin.Options{
 		BuildStrategy:       getenv("SEMREL_PLUGIN_PUBSPEC_BUILD_STRATEGY"),
@@ -48,7 +58,7 @@ func run(stdout, stderr io.Writer, getenv func(string) string, updater updater) 
 		BuildNumber:         getenv("SEMREL_BUILD_NUMBER"),
 	}
 
-	if strings.EqualFold(getenv("SEMREL_DRY_RUN"), "true") || getenv("SEMREL_DRY_RUN") == "1" || strings.EqualFold(getenv("SEMREL_PLUGIN_DRY_RUN"), "true") {
+	if isDryRun(getenv) {
 		result, err := updater.Prepare(file, version, opts)
 		if err != nil {
 			_, _ = fmt.Fprintf(stderr, "updater-pubspec: %v\n", err)
@@ -74,4 +84,15 @@ func emitWarnings(stderr io.Writer, warnings []string) {
 	for _, warning := range warnings {
 		_, _ = fmt.Fprintf(stderr, "updater-pubspec: warning: %s\n", warning)
 	}
+}
+
+func targetFile(getenv func(string) string) string {
+	if file := getenv("SEMREL_PLUGIN_PUBSPEC_PATH"); file != "" {
+		return file
+	}
+	return "./pubspec.yaml"
+}
+
+func isDryRun(getenv func(string) string) bool {
+	return strings.EqualFold(getenv("SEMREL_DRY_RUN"), "true") || getenv("SEMREL_DRY_RUN") == "1" || strings.EqualFold(getenv("SEMREL_PLUGIN_DRY_RUN"), "true")
 }
